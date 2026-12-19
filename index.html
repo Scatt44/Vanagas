@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1c2a1c"><meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
-<title>Vanagas</title>
+<title>Vanagas – Partizanų takais</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}
 html,body{margin:0;height:100%;background:#111;color:#e8e4d0;font-family:Georgia,serif;overflow:hidden}
@@ -19,11 +19,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%}
 .act{position:fixed;border-radius:50%;border:2px solid #fff8;background:#a2321fcc;color:#fff;font:bold 13px Georgia;display:none}
 #fire{right:22px;bottom:calc(env(safe-area-inset-bottom) + 28px);width:96px;height:96px}
 #use{right:130px;bottom:calc(env(safe-area-inset-bottom) + 70px);width:84px;height:84px;background:#2d6a3ecc}
-#ov{position:fixed;inset:0;background:#0b140bee;display:flex;align-items:center;justify-content:center;overflow:auto;padding:14px;text-align:center}
-#ov>div{max-width:420px;width:100%}h1{margin:.2em 0;font-size:28px;color:#d8c27a}h2{margin:.2em 0;color:#d8c27a}
+#ov{position:fixed;inset:0;background:#0b140bee;display:flex;overflow:auto;padding:14px;text-align:center;touch-action:pan-y}#ov *{touch-action:pan-y}
+#ov>div{max-width:420px;width:100%;margin:auto}h1{margin:.2em 0;font-size:28px;color:#d8c27a}h2{margin:.2em 0;color:#d8c27a}
 .sub{opacity:.7;margin-bottom:8px}p{line-height:1.4;font-size:14px;margin:8px 0}.side{color:#9fd18f}
 button.b{display:block;width:100%;margin:8px 0;padding:14px;font:bold 16px Georgia;background:#3b5a2e;color:#fff;border:1px solid #8a8;border-radius:8px}
 button.b:disabled{opacity:.4}canvas#mc{width:100%;max-width:320px;border:1px solid #fff4;border-radius:8px;background:#0d1a2a}
+@media (orientation:landscape){#ov>div{max-width:820px}.br{display:flex;gap:16px;align-items:center;text-align:left}.br canvas{width:300px!important;flex:none}.br button.b{padding:10px;margin:6px 0}h1{font-size:22px}p{margin:5px 0}}
 #toast{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:18px;text-shadow:0 2px 4px #000;pointer-events:none;opacity:0;transition:opacity .4s}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -56,7 +57,7 @@ const pj=(c,la,lo)=>[(lo-20.9)/6*c.width,(56.5-la)/2.65*c.height];
 function drawMap(i){const c=$('mc'),x=c.getContext('2d');x.fillStyle='#2f4a2a';x.strokeStyle='#cfc58a';x.lineWidth=2;x.beginPath();LT.forEach((p,k)=>{const q=pj(c,p[1],p[0]);k?x.lineTo(...q):x.moveTo(...q)});x.closePath();x.fill();x.stroke();
 M.forEach((m,k)=>{const q=pj(c,...m.ll);x.fillStyle=k==i?'#ff4a3a':k<i?'#8c8':'#fff8';x.beginPath();x.arc(q[0],q[1],k==i?7:4,0,7);x.fill();if(k==i){x.fillStyle='#fff';x.font='12px Georgia';x.fillText(m.n,Math.min(q[0]+10,c.width-110),q[1]+4)}})}
 // ---------- būsena ----------
-let S={lvl:1,xp:0,mi:0,kills:0,comp:[]},scene,cam,ren,sun,P,enemies=[],comps=[],cols=[],fx=[],state='menu',cur,goal,pris,jx=0,jy=0,firing=0,spT=0,keys={},clk;
+let camA=0,S={lvl:1,xp:0,mi:0,kills:0,comp:[]},scene,cam,ren,sun,P,enemies=[],comps=[],cols=[],fx=[],state='menu',cur,goal,pris,jx=0,jy=0,firing=0,spT=0,keys={},clk;
 const need=l=>60*l,maxHp=()=>100+(S.lvl-1)*20,dmg=()=>25*(1+.15*(S.lvl-1));
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(SAVE));return s&&s.lvl?s:null}catch(e){return null}};
@@ -65,10 +66,10 @@ function ov(h){$('ov').innerHTML='<div>'+h+'</div>';$('ov').style.display='flex'
 function ui(on){['hud','pause','jz','fire'].forEach(i=>$(i).style.display=on?'block':'none');if(!on){$('use').style.display='none';$('jb').style.display='none'}}
 function menu(){state='menu';ui(0);const s=load();ov(`<h1>VANAGAS</h1><div class=sub>Partizanų takais</div><p>Taktinė šaudyklė apie Lietuvos partizano Adolfo Ramanausko-Vanago kelią.</p>
 <button class=b onclick="newG()">Naujas žaidimas</button><button class=b ${s?'':'disabled'} onclick="contG()">Tęsti${s?` (lyg. ${s.lvl}, misija ${s.mi+1})`:''}</button>
-<p style="opacity:.6;font-size:12px">Valdymas: kairė – judėti, „ŠAUTI“ – laikyk (taikosi automatiškai). Duomenys saugomi tik šiame įrenginyje. Misijos – laisvai pagal istorinius įvykius, ne tikslus dokumentas.</p>`)}
+<p style="opacity:.6;font-size:12px">Valdymas: kairė: pirmyn – eiti (iki galo – bėgti), į šonus – sukti, „ŠAUTI“ – laikyk (taikosi automatiškai). Duomenys saugomi tik šiame įrenginyje. Misijos – laisvai pagal istorinius įvykius, ne tikslus dokumentas.</p>`)}
 function newG(){S={lvl:1,xp:0,mi:0,kills:0,comp:[]};save();brief()}
 function contG(){S=load();brief()}
-function brief(){const m=M[S.mi];ov(`<h2>${S.mi+1}. ${m.n}</h2><div class=sub>${m.d}</div><canvas id=mc width=300 height=235></canvas><p>${m.intro}</p><p class=side>${m.side}</p><button class=b onclick="start()">Pradėti misiją</button><button class=b style="background:#444" onclick="menu()">Meniu</button>`);drawMap(S.mi)}
+function brief(){const m=M[S.mi];ov(`<h2>${S.mi+1}. ${m.n}</h2><div class=sub>${m.d}</div><div class=br><canvas id=mc width=300 height=235></canvas><div><p>${m.intro}</p><p class=side>${m.side}</p><button class=b onclick="start()">Pradėti misiją</button><button class=b style="background:#444" onclick="menu()">Meniu</button></div></div>`);drawMap(S.mi)}
 // ---------- žmogeliukas ----------
 function man(c,q){const g=new THREE.Group(),mats=[],s=n=>Math.max(8,Math.round(n*q));
 const M_=(geo,col,x,y,z,p=g)=>{const mt=new THREE.MeshStandardMaterial({color:col,roughness:.85});mats.push(mt);const m=new THREE.Mesh(geo,mt);m.position.set(x,y,z);m.castShadow=true;p.add(m);return m};
@@ -116,7 +117,7 @@ b.position.y=1.5;r.position.y=4.3;r.rotation.y=Math.PI/4;r.scale.z=.8;b.castShad
 goal=new THREE.Mesh(new THREE.CylinderGeometry(4,4,14,24,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.28,side:2,depthWrite:false}));goal.position.set(m.goal[0],H(...m.goal)+7,m.goal[1]);scene.add(goal);
 // slėptuvė prie tikslo
 const hut=new THREE.Mesh(new THREE.BoxGeometry(3,1.6,3),new THREE.MeshStandardMaterial({color:0x5a4a30}));hut.position.set(m.goal[0]+6,H(m.goal[0]+6,m.goal[1])+.8,m.goal[1]);hut.castShadow=true;scene.add(hut);cols.push({x:m.goal[0]+6,z:m.goal[1],r:2});
-enemies=[];comps=[];fx=[];P=actor('p',0,0);P.g.rotation.y=0;
+enemies=[];comps=[];fx=[];P=actor('p',0,0);P.hd=0;camA=0;
 for(let i=0;i<m.en;i++){const t=.2+.75*Math.random();spawn(m.goal[0]*t+(Math.random()-.5)*50,m.goal[1]*t+(Math.random()-.5)*30)}
 for(let i=0;i<3;i++)spawn(m.goal[0]+(Math.random()-.5)*14,m.goal[1]+(Math.random()-.5)*14);
 for(let i=0;i<2;i++)spawn(m.pr[0]+(i?4:-4),m.pr[1]+3);
@@ -125,9 +126,10 @@ const mk=new THREE.Mesh(new THREE.ConeGeometry(.3,.7,8),new THREE.MeshBasicMater
 S.comp.slice(0,3).forEach((n,i)=>addComp(n,(i-1)*2,-2))}
 function spawn(x,z){if(Math.hypot(x,z)<28)z+=40;const e=actor('e',x,z);e.al=0;e.g.rotation.y=Math.random()*6;enemies.push(e)}
 function addComp(n,x,z){const c=actor('c',P.x+x,P.z+z);c.name=n;comps.push(c)}
-function start(){const m=M[S.mi];cur=m;state='play';$('ov').style.display='none';build(m);ui(1);P.hp=P.mx;hud();spT=10;
+function start(){try{start0()}catch(e){state='menu';ui(0);ov('<h2>Klaida</h2><p>'+(e&&e.message||e)+'</p><button class=b onclick="menu()">Meniu</button>')}}
+function start0(){const m=M[S.mi];cur=m;state='play';$('ov').style.display='none';build(m);ui(1);P.hp=P.mx;hud();spT=10;
 if(!ren){ren=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;cam=new THREE.PerspectiveCamera(50,1,.5,200);clk=new THREE.Clock();rs();requestAnimationFrame(loop)}
-cam.position.set(0,13,-12);toast('Pirmyn! Eik į geltoną ratą.')}
+toast('Pirmyn! Eik į geltoną ratą.')}
 function rs(){if(!ren)return;ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rs);
 // ---------- kova ----------
 let ac;function sfx(v){try{ac=ac||new AudioContext();const b=ac.createBuffer(1,3000,22050),d=b.getChannelData(0);for(let i=0;i<3000;i++)d[i]=(Math.random()*2-1)*(1-i/3000)**2;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.22*v;s.buffer=b;s.connect(g);g.connect(ac.destination);s.start()}catch(e){}}
@@ -137,8 +139,8 @@ s=new THREE.Vector3(a.x+Math.sin(f)*mz,H(a.x,a.z)+1.27,a.z+Math.cos(f)*mz),e=new
 const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([s,e]),new THREE.LineBasicMaterial({color:0xffe08a}));l.life=.07;scene.add(l);fx.push(l);sfx(a.t=='e'?.5:1);
 if(hit){t.hp-=dm;t.fl=.12;if(t===P)hud();if(t.hp<=0)die(t,a)}}
 function gain(x){S.xp+=x;let up=0;while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;up=1}if(up){P.mx=maxHp();P.hp=P.mx;toast('LYGIS '+S.lvl+'! Daugiau gyvybių ir žalos');save()}hud()}
-function die(t,by){if(t.t=='e'){t.dy=.6;S.kills++;if(by===P||by.t=='c')gain(20+S.mi*5);enemies.splice(enemies.indexOf(t),1);setTimeout(()=>scene.remove(t.g),700);t.dead=1;dying.push(t)}
-else if(t.t=='c'){const i=comps.indexOf(t);if(i>=0){comps.splice(i,1);S.comp.splice(S.comp.indexOf(t.name),1);toast(t.name+' žuvo...');scene.remove(t.g)}}
+function die(t,by){if(t.t=='e'){t.dy=.6;S.kills++;if(by===P||by.t=='c')gain(20+S.mi*5);enemies.splice(enemies.indexOf(t),1);t.dead=1;dying.push(t)}
+else if(t.t=='c'){const i=comps.indexOf(t);if(i>=0){comps.splice(i,1);S.comp.splice(S.comp.indexOf(t.name),1);toast(t.name+' žuvo...');t.dy=.6;t.dead=1;dying.push(t)}}
 else if(t===P&&state=='play'){state='dead';ui(0);ov(`<h2>Žuvai</h2><p>Kova buvo per sunki.</p><button class=b onclick="start()">Bandyti iš naujo</button><button class=b style="background:#444" onclick="menu()">Meniu</button>`)}}
 const dying=[];
 function hud(){$('hp').style.width=Math.max(0,P.hp/P.mx*100)+'%';$('xp').style.width=S.xp/need(S.lvl)*100+'%';$('lv').textContent=`Lygis ${S.lvl} · GYV ${Math.ceil(P.hp)}/${P.mx} · Žala ${Math.round(dmg())} · Partizanai ${comps.length}/3`}
@@ -147,11 +149,12 @@ dying.forEach(t=>{t.dy-=dt;t.g.rotation.x=-Math.PI/2*Math.min(1,1-t.dy/.6)});
 fx.forEach(l=>{l.life-=dt;if(l.life<=0){scene.remove(l);l.geometry.dispose();fx.splice(fx.indexOf(l),1)}});
 for(const a of [P,...comps,...enemies,pris.a]){if(a.fl>0){a.fl-=dt;if(a.fl<=0)a.mats.forEach(m=>m.emissive.setHex(0))}if(a.fl>0)a.mats.forEach(m=>m.emissive.setHex(0x771111))}
 ren.render(scene,cam)}
-function upd(dt){let vx=-jx+(keys.a?1:0)-(keys.d?1:0),vz=-jy+(keys.w?1:0)-(keys.s?1:0);const l=Math.hypot(vx,vz);if(l>1){vx/=l;vz/=l}
-mv(P,vx*5.4,vz*5.4,dt);const dm=dmg();P.cd-=dt;const tg=nearest(P,enemies,32);
-if(tg&&(firing||keys[' '])){P.g.rotation.y=Math.atan2(tg.x-P.x,tg.z-P.z);if(P.cd<=0){P.cd=.55;shoot(P,tg,dm,.9)}}
+function upd(dt){const tx=jx+(keys.d?1:0)-(keys.a?1:0);let f=-jy+(keys.w?1:0)-(keys.s?1:0);f=Math.max(-1,Math.min(1,f));
+P.hd-=tx*2.4*dt;const sp=Math.abs(f)<.12?0:f>0?(f>.9?7:f*5):f*2.5;
+P.x+=Math.sin(P.hd)*sp*dt;P.z+=Math.cos(P.hd)*sp*dt;P.ph+=dt*(2+Math.abs(sp)*1.4);P.g.rotation.y=P.hd;place(P,sp,0,dt);const dm=dmg();P.cd-=dt;const tg=nearest(P,enemies,32);
+if(tg&&(firing||keys[' '])){P.hd=Math.atan2(tg.x-P.x,tg.z-P.z);P.g.rotation.y=P.hd;if(P.cd<=0){P.cd=.55;shoot(P,tg,dm,.9)}}
 else if(!tg&&(firing||keys[' '])&&P.cd<=0){P.cd=.55;sfx(1)}
-comps.forEach((c,i)=>{const ox=(i-1)*2.4,tx=P.x-Math.sin(P.g.rotation.y)*2.5+ox,tz=P.z-Math.cos(P.g.rotation.y)*2.5,d=Math.hypot(tx-c.x,tz-c.z);
+comps.forEach((c,i)=>{const ox=(i-1)*2.4,tx=P.x-Math.sin(P.hd)*2.5-Math.cos(P.hd)*ox,tz=P.z-Math.cos(P.hd)*2.5+Math.sin(P.hd)*ox,d=Math.hypot(tx-c.x,tz-c.z);
 mv(c,d>1.2?(tx-c.x)/d*Math.min(6.5,d*2.5):0,d>1.2?(tz-c.z)/d*Math.min(6.5,d*2.5):0,dt);c.cd-=dt;const t=nearest(c,enemies,28);if(t&&c.cd<=0){c.cd=.9+Math.random()*.3;shoot(c,t,dm*.7,.65)}});
 for(const e of enemies){const tg2=nearest(e,[P,...comps],60);if(!tg2)continue;const d=Math.hypot(tg2.x-e.x,tg2.z-e.z);if(!e.al&&(d<34||e.fl>0))e.al=1;if(!e.al)continue;
 const f=Math.atan2(tg2.x-e.x,tg2.z-e.z);if(d>15)mv(e,Math.sin(f)*3.3,Math.cos(f)*3.3,dt);else{e.g.rotation.y=f;place(e,0,0)}
@@ -160,7 +163,9 @@ spT-=dt;if(spT<=0){spT=13;if(enemies.length<6+S.mi){for(let i=0;i<2;i++){const a
 const dg=Math.hypot(cur.goal[0]-P.x,cur.goal[1]-P.z);$('od').textContent='Tikslas: '+Math.round(dg)+' m';$('arr').style.transform=`rotate(${Math.atan2(-(cur.goal[0]-P.x),cur.goal[1]-P.z)}rad)`;
 if(!pris.free){pris.mk.position.y=2.4+Math.sin(performance.now()/250)*.2;$('use').style.display=Math.hypot(pris.a.x-P.x,pris.a.z-P.z)<4.5?'block':'none'}else $('use').style.display='none';
 if(dg<4.5)finish();
-const y=H(P.x,P.z);cam.position.lerp(new THREE.Vector3(P.x,y+13,P.z-12),Math.min(1,dt*6));cam.lookAt(P.x,y+1,P.z+1.5);sun.position.set(P.x+30,y+50,P.z-20);sun.target.position.set(P.x,y,P.z)}
+let da=P.hd-camA;da=Math.atan2(Math.sin(da),Math.cos(da));camA+=da*Math.min(1,dt*5);
+const y=H(P.x,P.z),lx=P.x+Math.sin(camA)*2.5,lz=P.z+Math.cos(camA)*2.5;
+cam.position.set(lx-Math.sin(camA)*13,y+8.5,lz-Math.cos(camA)*13);cam.lookAt(lx,y+1,lz);sun.position.set(P.x+30,y+50,P.z-20);sun.target.position.set(P.x,y,P.z)}
 function freePris(){if(pris.free)return;if(comps.length>=3){toast('Jau turi 3 partizanus');return}pris.free=1;scene.remove(pris.a.g);pris.a.g.remove(pris.mk);S.comp.push(pris.a.name);addComp(pris.a.name,0,-2);comps[comps.length-1].x=pris.a.x;comps[comps.length-1].z=pris.a.z;toast(pris.a.name+' išlaisvintas ir prisijungė!');gain(60);hud()}
 function finish(){state='done';ui(0);gain(100);const last=S.mi>=M.length-1;if(!last)S.mi++;save();
 ov(`<h2>Misija įvykdyta</h2><p style="white-space:pre-line">${cur.out}</p><p>Nukauta priešų: ${S.kills}. Žaidimas išsaugotas.</p>${last?'<button class=b onclick="menu()">Baigti</button>':'<button class=b onclick="brief()">Kita misija</button>'}`)}
@@ -176,5 +181,6 @@ function resume(){state='play';$('ov').style.display='none';ui(1);clk.getDelta()
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('error',e=>{if(state=='play')toast('Klaida: '+e.message)});
 menu();
 </script></body></html>
