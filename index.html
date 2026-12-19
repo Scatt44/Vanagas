@@ -37,7 +37,7 @@ button.b:disabled{opacity:.4}canvas#mc{width:100%;max-width:320px;border:1px sol
 const $=i=>document.getElementById(i),SAVE='vanagas_save_v1';
 if(!window.THREE){$('ov').innerHTML='<div><h2>Reikia interneto</h2><p>Pirmą kartą paleidus, žaidimas turi parsisiųsti 3D biblioteką. Prisijunk prie tinklo ir perkrauk.</p></div>'}
 const H=(x,z)=>Math.sin(x*.05)*Math.cos(z*.04)*1.6+Math.sin(x*.13+z*.09)*.4;
-const NAMES=['Šarka','Briedis','Žaibas'];
+const NAMES=['Šarka','Briedis','Žaibas','Kovas','Ąžuolas','Lapė','Vilkas','Erelis','Šakalys'];
 // Misijos: laisvai pagal istorinius įvykius; vietų koordinatės tikros (platuma, ilguma), vietovė – procedūrinė.
 const M=[
 {n:'Čepkelių raistas',d:'1949 m. pavasaris · Dainavos apygarda',ll:[54.0,24.35],sky:0x9fb59a,sun:0xfff0cc,snow:0,vil:0,en:9,goal:[15,150],pr:[-50,70],
@@ -51,7 +51,17 @@ const M=[
  side:'Šalutinė: išlaisvink pagautą kovotoją „Žaibą“.',out:'Perėja išsaugota, ryšininkai pasiekė paskirties vietą.'},
 {n:'Nepasidavęs',d:'1950-ųjų vidurys · Kauno apylinkės',ll:[54.9,23.9],sky:0x8aa0a8,sun:0xeeeeff,snow:0,vil:1,en:16,goal:[-10,170],pr:[40,95],
  intro:'Partizaninis pasipriešinimas silpsta, tačiau Vanagas tebesislapsto ir kovoja. Pasiek slėptuvę, nepaisydamas vis gausėjančių persekiotojų.',
- side:'Šalutinė: išlaisvink bendražygį.',out:'Slėptuvė pasiekta.\n\nIstorija baigėsi tragiškai: Vanagas 1956 m. suimtas, o 1957 m. lapkričio 29 d. sušaudytas Vilniuje. Jo auka – Lietuvos laisvės pagrindas.'}];
+ side:'Šalutinė: išlaisvink bendražygį.',out:'Slėptuvė pasiekta, persekiotojai nuklydo klaidingu pėdsaku.'},
+{n:'Varėnos miškai',d:'Dzūkijos miškai · ruduo',ll:[54.22,24.57],sky:0xa9a68f,sun:0xffe0b0,snow:0,vil:0,en:18,goal:[-30,170],pr:[50,100],
+ intro:'Tankūs Dzūkijos miškai – partizanų prieglobstis, bet dabar čia ieško ir stribai. Vanagas turi pasiekti kaimyninį būrį ir perspėti apie artėjantį apsiaustį.',side:'Šalutinė: išlaisvink pasaloje suimtą partizaną.',out:'Būrys perspėtas ir spėjo pasitraukti.'},
+{n:'Perlojos apylinkės',d:'Dainavos kraštas · saulėlydis',ll:[54.21,24.38],sky:0xc9a27a,sun:0xffb070,snow:0,vil:1,en:19,goal:[40,165],pr:[-45,85],
+ intro:'Vakarėjant per kaimus keliauja ryšininkai. Vanagas turi pasiekti sutartą sodybą ir perimti slaptus laiškus, o aplink budi čekistų pasalos.',side:'Šalutinė: išlaisvink ryšininką.',out:'Laiškai perimti ir saugiai paslėpti.'},
+{n:'Druskininkų pušynai',d:'Pietų Dzūkija · rūkas',ll:[54.02,23.97],sky:0x9db3c4,sun:0xdde8ff,snow:0,vil:0,en:21,goal:[-45,175],pr:[35,110],
+ intro:'Rūkas tarp pušų slepia ir draugus, ir priešus. Reikia pasiekti slėptuvę prie Nemuno ir nuvesti pas ją sužeistus kovotojus.',side:'Šalutinė: išlaisvink sužeistą bendražygį.',out:'Sužeistieji saugūs.'},
+{n:'Birštono kilpa',d:'Nemuno vingis · žiema',ll:[54.61,24.03],sky:0xc8d3de,sun:0xdde8ff,snow:1,vil:0,en:23,goal:[25,170],pr:[-55,95],
+ intro:'Šalta žiema, sniegas išduoda kiekvieną pėdsaką. Vanagas turi prasiveržti pro čekistų žiedą Nemuno vingyje iki slėptuvės.',side:'Šalutinė: išlaisvink suimtą partizaną.',out:'Žiedas pralaužtas, pėdsakai paslėpti.'},
+{n:'Paskutinis slėpynių metas',d:'1950-ųjų pabaiga · Kaunas',ll:[54.9,23.9],sky:0x8aa0a8,sun:0xeeeeff,snow:0,vil:1,en:26,goal:[-15,175],pr:[50,100],
+ intro:'Slaptavietės po vieną užgesta, o persekiotojų vis daugiau. Vanagas ryžtasi paskutiniam žygiui per miškus ir kaimus iki slėptuvės.',side:'Šalutinė: išlaisvink paskutinį bendražygį.',out:'Slėptuvė pasiekta.\n\nIstorija baigėsi tragiškai: Vanagas 1956 m. suimtas, o 1957 m. lapkričio 29 d. sušaudytas Vilniuje. Jo auka – Lietuvos laisvės pagrindas.'}];
 const LT=[[21.06,56.07],[22.1,56.4],[22.9,56.4],[23.6,56.35],[24.1,56.25],[24.9,56.4],[25.7,56.16],[26.4,55.9],[26.5,55.6],[26.6,55.3],[25.8,54.9],[25.5,54.3],[24.7,54.1],[24.2,53.95],[23.5,53.93],[23.5,54.15],[22.8,54.36],[22.7,54.8],[22.0,55.05],[21.3,55.2],[20.95,55.3],[21.1,55.7]];
 const pj=(c,la,lo)=>[(lo-20.9)/6*c.width,(56.5-la)/2.65*c.height];
 function drawMap(i){const c=$('mc'),x=c.getContext('2d');x.fillStyle='#2f4a2a';x.strokeStyle='#cfc58a';x.lineWidth=2;x.beginPath();LT.forEach((p,k)=>{const q=pj(c,p[1],p[0]);k?x.lineTo(...q):x.moveTo(...q)});x.closePath();x.fill();x.stroke();
@@ -121,7 +131,7 @@ enemies=[];comps=[];fx=[];P=actor('p',0,0);P.hd=0;camA=0;
 for(let i=0;i<m.en;i++){const t=.2+.75*Math.random();spawn(m.goal[0]*t+(Math.random()-.5)*50,m.goal[1]*t+(Math.random()-.5)*30)}
 for(let i=0;i<3;i++)spawn(m.goal[0]+(Math.random()-.5)*14,m.goal[1]+(Math.random()-.5)*14);
 for(let i=0;i<2;i++)spawn(m.pr[0]+(i?4:-4),m.pr[1]+3);
-const pa=actor('c',m.pr[0],m.pr[1]+.01);pa.g.rotation.y=Math.PI;pa.name=NAMES[S.mi%3];pris={a:pa,free:0};
+const pa=actor('c',m.pr[0],m.pr[1]+.01);pa.g.rotation.y=Math.PI;pa.name=NAMES[S.mi%NAMES.length];pris={a:pa,free:0};
 const mk=new THREE.Mesh(new THREE.ConeGeometry(.3,.7,8),new THREE.MeshBasicMaterial({color:0x66ff88}));mk.rotation.x=Math.PI;pa.g.add(mk);mk.position.y=2.4;pris.mk=mk;
 S.comp.slice(0,3).forEach((n,i)=>addComp(n,(i-1)*2,-2))}
 function spawn(x,z){if(Math.hypot(x,z)<28)z+=40;const e=actor('e',x,z);e.al=0;e.g.rotation.y=Math.random()*6;enemies.push(e)}
@@ -161,12 +171,15 @@ const f=Math.atan2(tg2.x-e.x,tg2.z-e.z);if(d>15)mv(e,Math.sin(f)*3.3,Math.cos(f)
 e.cd-=dt;if(e.cd<=0&&d<24){e.cd=1.3+Math.random()*.8;shoot(e,tg2,e.dm,.32)}}
 spT-=dt;if(spT<=0){spT=13;if(enemies.length<6+S.mi){for(let i=0;i<2;i++){const a=Math.random()*6.28;const e=actor('e',P.x+Math.sin(a)*42,P.z+Math.cos(a)*42);e.al=1;enemies.push(e)}}}
 const dg=Math.hypot(cur.goal[0]-P.x,cur.goal[1]-P.z);$('od').textContent='Tikslas: '+Math.round(dg)+' m';$('arr').style.transform=`rotate(${Math.atan2(-(cur.goal[0]-P.x),cur.goal[1]-P.z)}rad)`;
+if(pris.run>0){pris.run-=dt;mv(pris.a,pris.dx*6.5,pris.dz*6.5,dt);if(pris.run<=0)scene.remove(pris.a.g)}
 if(!pris.free){pris.mk.position.y=2.4+Math.sin(performance.now()/250)*.2;$('use').style.display=Math.hypot(pris.a.x-P.x,pris.a.z-P.z)<4.5?'block':'none'}else $('use').style.display='none';
 if(dg<4.5)finish();
 let da=P.hd-camA;da=Math.atan2(Math.sin(da),Math.cos(da));camA+=da*Math.min(1,dt*5);
 const y=H(P.x,P.z),lx=P.x+Math.sin(camA)*2.5,lz=P.z+Math.cos(camA)*2.5;
-cam.position.set(lx-Math.sin(camA)*13,y+8.5,lz-Math.cos(camA)*13);cam.lookAt(lx,y+1,lz);sun.position.set(P.x+30,y+50,P.z-20);sun.target.position.set(P.x,y,P.z)}
-function freePris(){if(pris.free)return;if(comps.length>=3){toast('Jau turi 3 partizanus');return}pris.free=1;scene.remove(pris.a.g);pris.a.g.remove(pris.mk);S.comp.push(pris.a.name);addComp(pris.a.name,0,-2);comps[comps.length-1].x=pris.a.x;comps[comps.length-1].z=pris.a.z;toast(pris.a.name+' išlaisvintas ir prisijungė!');gain(60);hud()}
+cam.position.set(lx-Math.sin(camA)*14.1,y+6.1,lz-Math.cos(camA)*14.1);cam.lookAt(lx,y+1,lz);sun.position.set(P.x+30,y+50,P.z-20);sun.target.position.set(P.x,y,P.z)}
+function freePris(){if(pris.free)return;pris.free=1;pris.a.g.remove(pris.mk);
+if(comps.length>=3){const a=Math.atan2(pris.a.x-P.x,pris.a.z-P.z);pris.dx=Math.sin(a);pris.dz=Math.cos(a);pris.run=4;S.lvl++;P.mx=maxHp();P.hp=P.mx;save();toast('Belaisvis pabėgo! Lygis '+S.lvl);hud();return}
+scene.remove(pris.a.g);pris.a.g.remove(pris.mk);S.comp.push(pris.a.name);addComp(pris.a.name,0,-2);comps[comps.length-1].x=pris.a.x;comps[comps.length-1].z=pris.a.z;toast(pris.a.name+' išlaisvintas ir prisijungė!');gain(60);hud()}
 function finish(){state='done';ui(0);gain(100);const last=S.mi>=M.length-1;if(!last)S.mi++;save();
 ov(`<h2>Misija įvykdyta</h2><p style="white-space:pre-line">${cur.out}</p><p>Nukauta priešų: ${S.kills}. Žaidimas išsaugotas.</p>${last?'<button class=b onclick="menu()">Baigti</button>':'<button class=b onclick="brief()">Kita misija</button>'}`)}
 // ---------- valdymas ----------
